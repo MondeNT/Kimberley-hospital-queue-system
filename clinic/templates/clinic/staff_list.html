@@ -1,0 +1,40 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Staff - Kimberley Hospital{% endblock %}
+{% block page_title %}Staff &amp; Admin{% endblock %}
+
+{% block content %}
+<div class="section-title">
+  <div>
+    <h2 class="title is-4">Staff accounts</h2>
+    <p>Manage demo users and role-based access across reception, clinic, and admin workflows.</p>
+  </div>
+  <a class="button is-link" href="{% url 'clinic:staff_create' %}">
+    <span class="icon"><i class="fa-solid fa-user-plus"></i></span>
+    <span>New Staff Member</span>
+  </a>
+</div>
+
+<section class="box dashboard-card table-card">
+  {% if staff %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Department</th><th>Phone</th><th>Active</th></tr></thead>
+        <tbody>
+          {% for profile in staff %}
+            <tr>
+              <td><strong>{{ profile.user.get_full_name|default:profile.user.username }}</strong></td>
+              <td>{{ profile.user.username }}</td>
+              <td><span class="tag status-tag is-active-state">{{ profile.get_role_display }}</span></td>
+              <td>{{ profile.department.name|default:"None" }}</td>
+              <td>{{ profile.phone_number|default:"Not captured" }}</td>
+              <td>{% if profile.is_active %}<span class="tag status-tag is-completed">Active</span>{% else %}<span class="tag status-tag is-neutral-state">Inactive</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No staff profiles yet." %}
+  {% endif %}
+</section>
+{% endblock %}

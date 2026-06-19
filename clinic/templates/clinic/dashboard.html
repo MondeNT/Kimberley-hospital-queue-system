@@ -1,0 +1,205 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Dashboard - Kimberley Hospital{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div>
+    <p class="page-eyebrow">Live Overview</p>
+    <h2 class="title is-3">Clinic operations today</h2>
+    <p>Track appointment load, active queues, waiting pressure, and completed visits across departments.</p>
+  </div>
+  <span class="hero-date-pill"><i class="fa-regular fa-calendar"></i>{% now "d M Y" %}</span>
+</section>
+
+<section class="metric-grid" aria-label="Dashboard metrics">
+  <article class="metric-card">
+    <span class="metric-icon"><i class="fa-solid fa-calendar-check"></i></span>
+    <span class="metric-label">Today's Appointments</span>
+    <span class="metric-value">{{ metrics.appointments_today }}</span>
+  </article>
+  <article class="metric-card is-teal">
+    <span class="metric-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+    <span class="metric-label">Checked In</span>
+    <span class="metric-value">{{ metrics.checked_in }}</span>
+  </article>
+  <article class="metric-card is-amber">
+    <span class="metric-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+    <span class="metric-label">Waiting</span>
+    <span class="metric-value">{{ metrics.waiting }}</span>
+  </article>
+  <article class="metric-card is-green">
+    <span class="metric-icon"><i class="fa-solid fa-circle-check"></i></span>
+    <span class="metric-label">Completed Visits</span>
+    <span class="metric-value">{{ metrics.completed }}</span>
+  </article>
+  <article class="metric-card is-red">
+    <span class="metric-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <span class="metric-label">Missed Appointments</span>
+    <span class="metric-value">{{ metrics.missed }}</span>
+  </article>
+  <article class="metric-card is-slate">
+    <span class="metric-icon"><i class="fa-solid fa-stopwatch"></i></span>
+    <span class="metric-label">Avg Waiting Time</span>
+    <span class="metric-value">{{ metrics.average_waiting_minutes }} <span class="metric-unit">min</span></span>
+  </article>
+  <article class="metric-card is-teal">
+    <span class="metric-icon"><i class="fa-solid fa-chart-simple"></i></span>
+    <span class="metric-label">Busiest Department</span>
+    <span class="metric-value is-size-5">{{ metrics.busiest_department|default:"None yet" }}</span>
+  </article>
+</section>
+
+<section class="quick-actions" aria-label="Quick actions">
+  {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+    <a class="action-tile" href="{% url 'clinic:patient_register' %}">
+      <span class="icon-box"><i class="fa-solid fa-user-plus"></i></span>
+      <span>Register Patient</span>
+    </a>
+    <a class="action-tile" href="{% url 'clinic:appointment_book' %}">
+      <span class="icon-box"><i class="fa-solid fa-calendar-plus"></i></span>
+      <span>Book Appointment</span>
+    </a>
+  {% endif %}
+  <a class="action-tile" href="{% url 'clinic:queue_today' %}">
+    <span class="icon-box"><i class="fa-solid fa-list-ol"></i></span>
+    <span>View Queue</span>
+  </a>
+  {% if request.user.staffprofile.is_admin %}
+    <a class="action-tile" href="{% url 'clinic:reports' %}">
+      <span class="icon-box"><i class="fa-solid fa-chart-line"></i></span>
+      <span>View Reports</span>
+    </a>
+  {% endif %}
+</section>
+
+<section class="box dashboard-card mb-5">
+  <div class="section-title">
+    <div>
+      <h3 class="title is-5"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Smart Queue Insight</h3>
+      <p>Rule-based delay guidance from live queue counts and department consultation times.</p>
+    </div>
+  </div>
+  <div class="insight-list">
+    {% for insight in insights %}
+      <div class="insight-item {% if insight.level == 'busy' %}is-busy{% elif insight.level == 'quiet' %}is-quiet{% endif %}">
+        {{ insight.message }}
+      </div>
+    {% empty %}
+      {% include 'clinic/_empty_state.html' with message="No departments to analyse yet." %}
+    {% endfor %}
+  </div>
+</section>
+
+<div class="columns">
+  <div class="column">
+    <section class="box dashboard-card table-card">
+      <div class="section-title">
+        <h3 class="title is-5">Today's Queue</h3>
+        <a class="button is-small is-light" href="{% url 'clinic:queue_today' %}">Open</a>
+      </div>
+      {% if today_queue %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead><tr><th>Queue #</th><th>Patient</th><th>Department</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for ticket in today_queue %}
+                <tr>
+                  <td><a href="{% url 'clinic:queue_detail' ticket.pk %}">{{ ticket.queue_number }}</a></td>
+                  <td>{{ ticket.patient.full_name }}</td>
+                  <td>{{ ticket.department.name }}</td>
+                  <td>{% include 'clinic/_status_badge.html' with status=ticket.status display=ticket.get_status_display %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No queue tickets today yet." %}
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="column">
+    <section class="box dashboard-card table-card">
+      <div class="section-title">
+        <h3 class="title is-5">Patients Waiting Longest</h3>
+      </div>
+      {% if longest_waiting %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead><tr><th>Queue #</th><th>Patient</th><th>Waiting</th></tr></thead>
+            <tbody>
+              {% for ticket in longest_waiting %}
+                <tr>
+                  <td><a href="{% url 'clinic:queue_detail' ticket.pk %}">{{ ticket.queue_number }}</a></td>
+                  <td>{{ ticket.patient.full_name }}</td>
+                  <td>{{ ticket.waiting_minutes }} min</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No one waiting." %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<div class="columns">
+  <div class="column">
+    <section class="box dashboard-card table-card">
+      <div class="section-title">
+        <h3 class="title is-5">Upcoming Appointments</h3>
+        <a class="button is-small is-light" href="{% url 'clinic:appointment_list' %}">Open</a>
+      </div>
+      {% if upcoming_appointments %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead><tr><th>Patient</th><th>Department</th><th>Date</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for appt in upcoming_appointments %}
+                <tr>
+                  <td><a href="{% url 'clinic:appointment_detail' appt.pk %}">{{ appt.patient.full_name }}</a></td>
+                  <td>{{ appt.department.name }}</td>
+                  <td>{{ appt.appointment_date }}</td>
+                  <td>{{ appt.appointment_time }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No upcoming appointments." %}
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="column">
+    <section class="box dashboard-card table-card">
+      <div class="section-title">
+        <h3 class="title is-5">Recently Completed</h3>
+      </div>
+      {% if recently_completed %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead><tr><th>Patient</th><th>Department</th><th>Completed</th></tr></thead>
+            <tbody>
+              {% for ticket in recently_completed %}
+                <tr>
+                  <td>{{ ticket.patient.full_name }}</td>
+                  <td>{{ ticket.department.name }}</td>
+                  <td>{{ ticket.completed_time }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No completed visits yet." %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

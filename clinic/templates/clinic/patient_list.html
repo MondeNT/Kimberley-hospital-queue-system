@@ -1,0 +1,53 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Patients - Kimberley Hospital{% endblock %}
+{% block page_title %}Patients{% endblock %}
+
+{% block content %}
+<div class="section-title">
+  <div>
+    <h2 class="title is-4">Patient registry</h2>
+    <p>Search by name, patient number, ID/passport, or phone number.</p>
+  </div>
+  {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+    <a class="button is-link" href="{% url 'clinic:patient_register' %}">
+      <span class="icon"><i class="fa-solid fa-user-plus"></i></span>
+      <span>Register Patient</span>
+    </a>
+  {% endif %}
+</div>
+
+<section class="box filter-card mb-4">
+  <form method="get" class="field has-addons mb-0">
+    <div class="control is-expanded">{{ form.q }}</div>
+    <div class="control">
+      <button type="submit" class="button is-link">
+        <span class="icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="box dashboard-card table-card">
+  {% if patients %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Patient #</th><th>Name</th><th>ID/Passport</th><th>Phone</th><th>Medical Aid</th><th></th></tr></thead>
+        <tbody>
+          {% for patient in patients %}
+            <tr>
+              <td><span class="tag is-light">{{ patient.patient_number }}</span></td>
+              <td><a href="{% url 'clinic:patient_detail' patient.pk %}">{{ patient.full_name }}</a></td>
+              <td>{{ patient.id_or_passport_number }}</td>
+              <td>{{ patient.phone_number }}</td>
+              <td>{% if patient.medical_aid_status %}<span class="tag status-tag is-completed">Yes</span>{% else %}<span class="tag status-tag is-neutral-state">No</span>{% endif %}</td>
+              <td><a class="button is-small is-light" href="{% url 'clinic:patient_detail' patient.pk %}">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No patients found. Try a different search or register a new patient." %}
+  {% endif %}
+</section>
+{% endblock %}

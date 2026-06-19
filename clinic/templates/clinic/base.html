@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Kimberley Hospital{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'clinic/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="disclaimer-banner">Portfolio prototype only. Not an official hospital system. Use fictional patient data only.</div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-notes-medical"></i></span>
+        <span>
+          <span class="brand-title">Kimberley Hospital</span>
+          <span class="brand-subtitle">Outpatient queue operations</span>
+        </span>
+      </div>
+      <nav>
+        <div class="nav-section-label">Operations</div>
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'clinic:dashboard' %}">
+          <span class="icon"><i class="fa-solid fa-gauge-high"></i></span><span>Dashboard</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'patient_list' or request.resolver_match.url_name == 'patient_detail' or request.resolver_match.url_name == 'patient_edit' %}is-active{% endif %}" href="{% url 'clinic:patient_list' %}">
+          <span class="icon"><i class="fa-solid fa-users"></i></span><span>Patients</span>
+        </a>
+        {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+          <a class="nav-link {% if request.resolver_match.url_name == 'patient_register' %}is-active{% endif %}" href="{% url 'clinic:patient_register' %}">
+            <span class="icon"><i class="fa-solid fa-user-plus"></i></span><span>Register Patient</span>
+          </a>
+        {% endif %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'appointment_list' or request.resolver_match.url_name == 'appointment_detail' or request.resolver_match.url_name == 'appointment_edit' or request.resolver_match.url_name == 'today_appointments' %}is-active{% endif %}" href="{% url 'clinic:appointment_list' %}">
+          <span class="icon"><i class="fa-solid fa-calendar-days"></i></span><span>Appointments</span>
+        </a>
+        {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+          <a class="nav-link {% if request.resolver_match.url_name == 'appointment_book' %}is-active{% endif %}" href="{% url 'clinic:appointment_book' %}">
+            <span class="icon"><i class="fa-solid fa-calendar-plus"></i></span><span>Book Appointment</span>
+          </a>
+        {% endif %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'queue_today' or request.resolver_match.url_name == 'queue_detail' %}is-active{% endif %}" href="{% url 'clinic:queue_today' %}">
+          <span class="icon"><i class="fa-solid fa-list-ol"></i></span><span>Today's Queue</span>
+        </a>
+
+        {% if request.user.staffprofile.is_admin %}
+          <div class="nav-section-label">Administration</div>
+          <a class="nav-link {% if request.resolver_match.url_name == 'department_list' or request.resolver_match.url_name == 'department_create' or request.resolver_match.url_name == 'department_edit' %}is-active{% endif %}" href="{% url 'clinic:department_list' %}">
+            <span class="icon"><i class="fa-solid fa-hospital"></i></span><span>Departments</span>
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'staff_create' %}is-active{% endif %}" href="{% url 'clinic:staff_list' %}">
+            <span class="icon"><i class="fa-solid fa-id-badge"></i></span><span>Staff/Admin</span>
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}is-active{% endif %}" href="{% url 'clinic:reports' %}">
+            <span class="icon"><i class="fa-solid fa-chart-line"></i></span><span>Reports</span>
+          </a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-footer">
+        <form method="post" action="{% url 'clinic:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="nav-link">
+            <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span><span>Logout</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="page-eyebrow">{% block page_eyebrow %}Clinic Operations{% endblock %}</div>
+          <h1 class="title is-5 mb-0">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+        {% if request.user.is_authenticated %}
+          <div class="user-chip">
+            <span class="avatar"><i class="fa-solid fa-user-nurse"></i></span>
+            <span>
+              <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+              <span class="is-hidden-mobile">&middot; {{ request.user.staffprofile.get_role_display|default:"Staff" }}</span>
+            </span>
+          </div>
+        {% endif %}
+      </header>
+      <main class="content-area">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="notification {% if message.tags == 'error' %}is-danger{% elif message.tags == 'success' %}is-success{% else %}is-info{% endif %} is-light">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

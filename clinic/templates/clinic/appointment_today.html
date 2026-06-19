@@ -1,0 +1,34 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Today's Appointments - Kimberley Hospital{% endblock %}
+{% block page_title %}Today's Appointments{% endblock %}
+
+{% block content %}
+<section class="box dashboard-card table-card">
+  <div class="section-title">
+    <div>
+      <h2 class="title is-5">Today's appointment list</h2>
+      <p>Bookings scheduled for the current clinic day.</p>
+    </div>
+  </div>
+  {% if appointments %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Patient</th><th>Department</th><th>Time</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td><a href="{% url 'clinic:patient_detail' appt.patient.pk %}">{{ appt.patient.full_name }}</a></td>
+              <td>{{ appt.department.name }}</td>
+              <td>{{ appt.appointment_time }}</td>
+              <td>{% include 'clinic/_status_badge.html' with status=appt.status display=appt.get_status_display %}</td>
+              <td><a class="button is-small is-light" href="{% url 'clinic:appointment_detail' appt.pk %}">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No appointments booked for today." %}
+  {% endif %}
+</section>
+{% endblock %}

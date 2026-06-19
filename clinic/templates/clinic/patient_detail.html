@@ -1,0 +1,166 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ patient.full_name }} - Kimberley Hospital{% endblock %}
+{% block page_title %}Patient: {{ patient.full_name }}{% endblock %}
+
+{% block content %}
+<section class="detail-panel mb-5">
+  <div class="detail-header">
+    <div class="detail-title">
+      <span class="detail-icon"><i class="fa-solid fa-user"></i></span>
+      <div>
+        <h2 class="title is-4">{{ patient.full_name }}</h2>
+        <p>{{ patient.patient_number }}</p>
+      </div>
+    </div>
+    {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+      <a class="button is-link is-light" href="{% url 'clinic:patient_edit' patient.pk %}">
+        <span class="icon"><i class="fa-solid fa-pen"></i></span>
+        <span>Edit Patient</span>
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="detail-label">ID/Passport</span>
+      <span class="detail-value">{{ patient.id_or_passport_number }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Date of Birth</span>
+      <span class="detail-value">{{ patient.date_of_birth }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Gender</span>
+      <span class="detail-value">{{ patient.get_gender_display }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Phone</span>
+      <span class="detail-value">{{ patient.phone_number }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Email</span>
+      <span class="detail-value">{{ patient.email|default:"Not captured" }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Medical Aid</span>
+      <span class="detail-value">{% if patient.medical_aid_status %}Yes{% else %}No{% endif %}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Emergency Contact</span>
+      <span class="detail-value">{{ patient.emergency_contact_name|default:"Not captured" }}{% if patient.emergency_contact_number %} ({{ patient.emergency_contact_number }}){% endif %}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Address</span>
+      <span class="detail-value">{{ patient.address|default:"Not captured" }}</span>
+    </div>
+    {% if patient.notes %}
+      <div class="detail-item">
+        <span class="detail-label">Notes</span>
+        <span class="detail-value">{{ patient.notes }}</span>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="columns">
+  <div class="column">
+    <section class="box dashboard-card table-card">
+      <div class="section-title">
+        <h3 class="title is-5">Appointment History</h3>
+      </div>
+      {% if appointments %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead><tr><th>Department</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for appt in appointments %}
+                <tr>
+                  <td><a href="{% url 'clinic:appointment_detail' appt.pk %}">{{ appt.department.name }}</a></td>
+                  <td>{{ appt.appointment_date }}</td>
+                  <td>{{ appt.appointment_time }}</td>
+                  <td>{% include 'clinic/_status_badge.html' with status=appt.status display=appt.get_status_display %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No appointments yet." %}
+      {% endif %}
+    </section>
+
+    <section class="box dashboard-card table-card">
+      <div class="section-title">
+        <h3 class="title is-5">Queue History</h3>
+      </div>
+      {% if queue_history %}
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead><tr><th>Queue #</th><th>Department</th><th>Status</th><th>Arrival</th></tr></thead>
+            <tbody>
+              {% for ticket in queue_history %}
+                <tr>
+                  <td><a href="{% url 'clinic:queue_detail' ticket.pk %}">{{ ticket.queue_number }}</a></td>
+                  <td>{{ ticket.department.name }}</td>
+                  <td>{% include 'clinic/_status_badge.html' with status=ticket.status display=ticket.get_status_display %}</td>
+                  <td>{{ ticket.arrival_time }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No queue history yet." %}
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="column">
+    <section class="box dashboard-card">
+      <div class="section-title">
+        <h3 class="title is-5">Visit Notes</h3>
+      </div>
+      {% if request.user.staffprofile.is_clinic_staff or request.user.staffprofile.is_admin %}
+        <form method="post" action="{% url 'clinic:add_visit_note' patient.pk %}" class="mb-4">
+          {% csrf_token %}
+          {% if appointments %}
+            <div class="field">
+              <label class="label is-small">Link to appointment (optional)</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select name="appointment_id">
+                    <option value="">No specific appointment</option>
+                    {% for appt in appointments %}
+                      <option value="{{ appt.pk }}">{{ appt.department.name }} - {{ appt.appointment_date }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+          <div class="field">
+            <div class="control">{{ note_form.note }}</div>
+          </div>
+          <button type="submit" class="button is-link is-small">
+            <span class="icon"><i class="fa-solid fa-plus"></i></span>
+            <span>Add Note</span>
+          </button>
+        </form>
+      {% endif %}
+
+      {% if visit_notes %}
+        <div class="stacked-list">
+          {% for note in visit_notes %}
+            <article class="note-card">
+              <p class="is-size-7 has-text-grey mb-2">{{ note.created_at }} &middot; {% if note.staff_member %}{{ note.staff_member.get_full_name|default:note.staff_member.username }}{% else %}Unknown staff{% endif %}</p>
+              <p>{{ note.note }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        {% include 'clinic/_empty_state.html' with message="No visit notes yet." %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

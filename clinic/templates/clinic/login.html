@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Login - Kimberley Hospital</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'clinic/app.css' %}">
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-art">
+      <video autoplay loop muted playsinline>
+        <source src="{% static 'videos/Hospital.mp4' %}" type="video/mp4">
+      </video>
+      <div class="auth-art-top">
+        <span class="brand-mark"><i class="fa-solid fa-notes-medical"></i></span>
+        <span class="auth-art-brand">Kimberley Hospital</span>
+      </div>
+      <div class="auth-art-body">
+        <p class="page-eyebrow has-text-white">Staff Workspace</p>
+        <h1 class="title is-2 mb-3">Run today's clinic from one screen</h1>
+        <p>Manage appointments, queues, departments, reports, and patient records from one focused dashboard.</p>
+      </div>
+      <div class="auth-art-stats">
+        <div><span class="auth-art-stat-icon"><i class="fa-solid fa-list-ol"></i></span><span>Live queue tracking</span></div>
+        <div><span class="auth-art-stat-icon"><i class="fa-solid fa-calendar-check"></i></span><span>Appointment scheduling</span></div>
+        <div><span class="auth-art-stat-icon"><i class="fa-solid fa-chart-line"></i></span><span>Reports &amp; insights</span></div>
+      </div>
+    </section>
+    <section class="auth-panel">
+      <a class="landing-brand mb-5" href="{% url 'home' %}">
+        <span class="brand-mark"><i class="fa-solid fa-notes-medical"></i></span>
+        <span class="has-text-dark">Kimberley Hospital</span>
+      </a>
+      <h2 class="title is-4 mb-2">Sign in</h2>
+      <p class="has-text-grey mb-5">Use a seeded demo account or a staff account created by an admin.</p>
+      {% if form.errors %}
+        <div class="notification is-danger is-light">Invalid username or password.</div>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="field">
+          <label class="label">Username</label>
+          <div class="control has-icons-left">
+            {{ form.username }}
+            <span class="icon is-small is-left"><i class="fa-solid fa-user"></i></span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Password</label>
+          <div class="control has-icons-left">
+            {{ form.password }}
+            <span class="icon is-small is-left"><i class="fa-solid fa-lock"></i></span>
+          </div>
+        </div>
+        <button type="submit" class="button is-link is-fullwidth mt-3">
+          <span class="icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+          <span>Login</span>
+        </button>
+      </form>
+      <div class="demo-logins">
+        <div class="demo-login-row"><strong>admin_demo</strong><span>ClinicQueue2024!</span></div>
+        <div class="demo-login-row"><strong>reception_demo</strong><span>ClinicQueue2024!</span></div>
+        <div class="demo-login-row"><strong>clinic_demo</strong><span>ClinicQueue2024!</span></div>
+      </div>
+      <p class="mt-5"><a href="{% url 'home' %}">Back to public site</a></p>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% comment %} Usage: {% include 'clinic/_form_fields.html' with form=form %} {% endcomment %}
+{% for field in form %}
+  <div class="field">
+    <label class="label">{{ field.label }}</label>
+    <div class="control">{{ field }}</div>
+    {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p class="help is-danger">{{ error }}</p>{% endfor %}
+  </div>
+{% endfor %}
+{% if form.non_field_errors %}
+  <div class="notification is-danger is-light">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}

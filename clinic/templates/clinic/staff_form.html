@@ -1,0 +1,25 @@
+{% extends 'clinic/base.html' %}
+{% block title %}New Staff Member - Kimberley Hospital{% endblock %}
+{% block page_title %}New Staff Member{% endblock %}
+
+{% block content %}
+<section class="box dashboard-card form-card is-narrow">
+  <div class="section-title">
+    <div>
+      <h2 class="title is-5">Create staff account</h2>
+      <p>Assign a role and optional department to control what the user can access.</p>
+    </div>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'clinic/_form_fields.html' with form=form %}
+    <div class="form-actions">
+      <button type="submit" class="button is-link">
+        <span class="icon"><i class="fa-solid fa-user-plus"></i></span>
+        <span>Create Staff Member</span>
+      </button>
+      <a class="button is-light" href="{% url 'clinic:staff_list' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

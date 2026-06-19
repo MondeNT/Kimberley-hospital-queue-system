@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check Appointment Status - Kimberley Hospital</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'clinic/app.css' %}">
+</head>
+<body class="lookup-page">
+  <main class="lookup-shell">
+    <div class="level mb-5">
+      <div class="level-left">
+        <a class="landing-brand" href="{% url 'home' %}">
+          <span class="brand-mark"><i class="fa-solid fa-notes-medical"></i></span>
+          <span class="has-text-dark">Kimberley Hospital</span>
+        </a>
+      </div>
+      <div class="level-right">
+        <a class="button is-light" href="{% url 'clinic:login' %}">
+          <span class="icon"><i class="fa-solid fa-user-shield"></i></span>
+          <span>Staff Login</span>
+        </a>
+      </div>
+    </div>
+
+    <section class="lookup-box">
+      <div class="section-title">
+        <div>
+          <p class="page-eyebrow">Patient Lookup</p>
+          <h1 class="title is-4">Check appointment or queue status</h1>
+          <p>Enter the patient reference number shown by reception.</p>
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="notification {% if message.tags == 'error' %}is-danger{% else %}is-info{% endif %} is-light">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="get">
+        <div class="field has-addons">
+          <div class="control is-expanded">{{ form.reference_number }}</div>
+          <div class="control">
+            <button type="submit" class="button is-link">
+              <span class="icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <span>Check</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {% if result %}
+        <div class="lookup-results">
+          <div class="detail-header">
+            <div class="detail-title">
+              <span class="detail-icon"><i class="fa-solid fa-user"></i></span>
+              <div>
+                <h2 class="title is-5">{{ result.patient.full_name }}</h2>
+                <p>{{ result.patient.patient_number }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="columns">
+            <div class="column">
+              <div class="section-title">
+                <h3 class="title is-6">Recent Appointments</h3>
+              </div>
+              {% if result.appointments %}
+                <div class="table-container">
+                  <table class="table is-fullwidth is-hoverable">
+                    <thead><tr><th>Department</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+                    <tbody>
+                      {% for appt in result.appointments %}
+                        <tr>
+                          <td>{{ appt.department.name }}</td>
+                          <td>{{ appt.appointment_date }}</td>
+                          <td>{{ appt.appointment_time }}</td>
+                          <td>{% include 'clinic/_status_badge.html' with status=appt.status display=appt.get_status_display %}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                {% include 'clinic/_empty_state.html' with message="No appointments found." %}
+              {% endif %}
+            </div>
+            <div class="column">
+              <div class="section-title">
+                <h3 class="title is-6">Queue History</h3>
+              </div>
+              {% if result.queue_tickets %}
+                <div class="table-container">
+                  <table class="table is-fullwidth is-hoverable">
+                    <thead><tr><th>Queue #</th><th>Status</th><th>Arrival</th></tr></thead>
+                    <tbody>
+                      {% for ticket in result.queue_tickets %}
+                        <tr>
+                          <td>{{ ticket.queue_number }}</td>
+                          <td>{% include 'clinic/_status_badge.html' with status=ticket.status display=ticket.get_status_display %}</td>
+                          <td>{{ ticket.arrival_time }}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                {% include 'clinic/_empty_state.html' with message="No queue history found." %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+    <p class="has-text-centered is-size-7 has-text-grey mt-4">
+      Portfolio prototype only. Do not enter real patient information.
+    </p>
+  </main>
+</body>
+</html>

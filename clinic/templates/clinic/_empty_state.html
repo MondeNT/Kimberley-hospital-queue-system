@@ -1,0 +1,5 @@
+{% comment %} Usage: {% include 'clinic/_empty_state.html' with message="No records found." %} {% endcomment %}
+<div class="empty-state">
+  <span class="empty-icon"><i class="fa-regular fa-folder-open"></i></span>
+  <p>{{ message|default:"Nothing to show here yet." }}</p>
+</div>

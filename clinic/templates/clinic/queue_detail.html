@@ -1,0 +1,61 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Queue Ticket {{ ticket.queue_number }} - Kimberley Hospital{% endblock %}
+{% block page_title %}Queue Ticket {{ ticket.queue_number }}{% endblock %}
+
+{% block content %}
+<section class="detail-panel form-card is-narrow">
+  <div class="detail-header">
+    <div class="detail-title">
+      <span class="detail-icon"><i class="fa-solid fa-ticket"></i></span>
+      <div>
+        <h2 class="title is-4">{{ ticket.patient.full_name }}</h2>
+        <p>{{ ticket.department.name }} &middot; {{ ticket.queue_number }}</p>
+      </div>
+    </div>
+    {% include 'clinic/_status_badge.html' with status=ticket.status display=ticket.get_status_display %}
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="detail-label">Arrival Time</span>
+      <span class="detail-value">{{ ticket.arrival_time }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Called Time</span>
+      <span class="detail-value">{{ ticket.called_time|default:"Not called" }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Completed Time</span>
+      <span class="detail-value">{{ ticket.completed_time|default:"Not completed" }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Waiting</span>
+      <span class="detail-value">{{ ticket.waiting_minutes }} minutes</span>
+    </div>
+  </div>
+
+  {% if request.user.staffprofile.is_clinic_staff or request.user.staffprofile.is_admin %}
+    <form method="post" action="{% url 'clinic:update_queue_status' ticket.pk %}" class="mt-5">
+      {% csrf_token %}
+      <label class="label">Update queue status</label>
+      <div class="field has-addons">
+        <div class="control is-expanded">{{ status_form.status }}</div>
+        <div class="control">
+          <button type="submit" class="button is-link">
+            <span class="icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+            <span>Update</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+
+  <div class="buttons mt-4">
+    <a class="button is-light" href="{% url 'clinic:patient_detail' ticket.patient.pk %}">
+      <span class="icon"><i class="fa-solid fa-user"></i></span>
+      <span>View Patient</span>
+    </a>
+    <a class="button is-light" href="{% url 'clinic:queue_today' %}">Back to Queue</a>
+  </div>
+</section>
+{% endblock %}

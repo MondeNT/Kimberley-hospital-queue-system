@@ -1,0 +1,25 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{% if department %}Edit{% else %}New{% endif %} Department - Kimberley Hospital{% endblock %}
+{% block page_title %}{% if department %}Edit Department{% else %}New Department{% endif %}{% endblock %}
+
+{% block content %}
+<section class="box dashboard-card form-card is-narrow">
+  <div class="section-title">
+    <div>
+      <h2 class="title is-5">{% if department %}Update department{% else %}Create department{% endif %}</h2>
+      <p>Department prefixes are used when generating queue numbers.</p>
+    </div>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'clinic/_form_fields.html' with form=form %}
+    <div class="form-actions">
+      <button type="submit" class="button is-link">
+        <span class="icon"><i class="fa-solid fa-floppy-disk"></i></span>
+        <span>Save Department</span>
+      </button>
+      <a class="button is-light" href="{% url 'clinic:department_list' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

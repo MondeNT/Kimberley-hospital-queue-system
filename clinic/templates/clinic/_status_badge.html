@@ -1,0 +1,4 @@
+{% comment %} Usage: {% include 'clinic/_status_badge.html' with status=appointment.status display=appointment.get_status_display %} {% endcomment %}
+<span class="tag status-tag {% if status == 'COMPLETED' or status == 'SENT' %}is-completed{% elif status == 'CANCELLED' or status == 'MISSED' or status == 'NO_SHOW' or status == 'FAILED' %}is-danger-state{% elif status == 'WAITING' or status == 'BOOKED' or status == 'PENDING' %}is-waiting{% elif status == 'CALLED' or status == 'IN_CONSULTATION' or status == 'CHECKED_IN' or status == 'CONFIRMED' %}is-active-state{% else %}is-neutral-state{% endif %}">
+  {{ display }}
+</span>

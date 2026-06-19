@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kimberley Hospital</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.3/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <style>
+    .disclaimer-banner {
+      background-color: #fff8e1;
+      color: #6b5300;
+      text-align: center;
+      padding: 0.35rem 1rem;
+      font-size: 0.78rem;
+    }
+
+    .hero-video-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    #video-background {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background-attachment: fixed;
+      background-position: center;
+    }
+
+    .hero-body {
+      position: relative;
+      z-index: 1;
+      color: white;
+    }
+
+    .hero:hover #video-background {
+      transform: scale(1.05);
+    }
+
+    .navbar {
+      background-color: #003366;
+      position: fixed;
+      right: 0;
+      left: 0;
+      font-weight: bold;
+      z-index: 30;
+    }
+
+    .is-blue { color: #0066cc; }
+    .is-light-blue { background-color: #e6f2ff; }
+
+    .box:hover {
+      transform: translateY(-5px);
+      transition: all 0.3s ease-in-out;
+    }
+
+    .footer {
+      background-color: #003366;
+      color: white;
+      padding: 2rem 1.5rem;
+    }
+
+    .footer a { color: #f0f8ff; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    html { scroll-behavior: smooth; }
+
+    .button { transition: background-color 0.3s, transform 0.3s; }
+    .button:hover { background-color: #004080; transform: scale(1.05); }
+
+    .box-shadow-hover {
+      transition: transform 0.3s, box-shadow 0.3s;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .box-shadow-hover:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .content p { font-size: 1.1rem; line-height: 1.6; }
+
+    .hover-glow { transition: box-shadow 0.3s ease; }
+    .hover-glow:hover { box-shadow: 0 0 20px rgba(0, 102, 204, 0.5); }
+
+    .image img {
+      border-radius: 8px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .image img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .title.is-4 { color: #0066cc; }
+
+    @media (max-width: 768px) {
+      .hero-body .title { font-size: 2.5rem; }
+      .box { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="disclaimer-banner">
+    Portfolio prototype only &mdash; not affiliated with, approved by, or connected to any real hospital. No real patient data is stored here.
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar is-spaced is-white">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="{% url 'home' %}">
+        <strong>Kimberley Hospital</strong>
+      </a>
+    </div>
+    <div class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="{% url 'home' %}">Home</a>
+        <a class="navbar-item" href="#aboutUs">About</a>
+        <a class="navbar-item" href="{% url 'clinic:patient_lookup' %}">Check Appointment Status</a>
+        <a class="navbar-item" href="{% url 'clinic:login' %}">
+          <button class="button is-link is-rounded">Staff Login</button>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section with Video Background -->
+  <section class="hero is-medium">
+    <div class="hero-video-background">
+      {% load static %}
+      <video autoplay loop muted playsinline id="video-background">
+        <source src="{% static 'videos/Hospital.mp4' %}" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+    <div class="hero-body">
+      <div class="container has-text-centered">
+        <h1 class="title is-1 has-text-white">Welcome to Kimberley Hospital</h1>
+        <p class="subtitle is-4 has-text-white">Comprehensive Care, Modern Facilities, Trusted Expertise</p>
+        <a class="button is-large is-link is-light" href="{% url 'clinic:patient_lookup' %}">Check Appointment Status</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Patient and staff tools -->
+  <section class="section is-light-blue" style="margin-top: 4.5rem;">
+    <div class="container">
+      <h2 class="title is-3 has-text-centered is-blue">Clinic Queue Tools</h2>
+      <div class="columns is-variable is-8">
+        <div class="column has-text-centered">
+          <div class="box">
+            <span class="icon is-large"><i class="fas fa-list-ol fa-3x" style="color: #0066cc;"></i></span>
+            <h4 class="title is-5">Check Appointment Status</h4>
+            <p>Already booked? Look up appointment or queue progress using a patient reference number.</p>
+            <a class="button is-link is-outlined is-medium" href="{% url 'clinic:patient_lookup' %}">Check Status</a>
+          </div>
+        </div>
+
+        <div class="column has-text-centered">
+          <div class="box">
+            <span class="icon is-large"><i class="fas fa-user-shield fa-3x" style="color: #0066cc;"></i></span>
+            <h4 class="title is-5">Staff Workspace</h4>
+            <p>Reception and clinic staff can manage patients, appointments, queue tickets, and reports.</p>
+            <a class="button is-link is-outlined is-medium" href="{% url 'clinic:login' %}">Staff Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section class="section" id="aboutUs">
+    <div class="container">
+      <h2 class="title is-3 has-text-centered is-blue">About This Prototype</h2>
+      <div class="columns is-vcentered">
+        <div class="column is-half">
+          <figure class="image is-4by3 box-shadow-hover">
+            <img src="https://images.pexels.com/photos/2324837/pexels-photo-2324837.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="About Kimberley Hospital">
+          </figure>
+        </div>
+
+        <div class="column is-half">
+          <div class="content">
+            <p class="has-text-justified">
+              Kimberley Hospital is a fictional portfolio interface connected to a Django clinic queue management system. The project demonstrates patient registration, appointment booking, role-based staff workflows, queue tracking, reminder logs, reporting, and clean dashboard design.
+            </p>
+            <a class="button is-link is-medium is-fullwidth hover-glow" href="{% url 'clinic:login' %}">Open Staff Workspace</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="content has-text-centered">
+      <p>&copy; 2024 Kimberley Hospital (demo project). Portfolio prototype only &mdash; not a real hospital system.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

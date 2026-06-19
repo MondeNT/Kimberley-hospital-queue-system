@@ -1,0 +1,56 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Appointments - Kimberley Hospital{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="section-title">
+  <div>
+    <h2 class="title is-4">Appointment schedule</h2>
+    <p>Filter bookings by date, department, status, or patient.</p>
+  </div>
+  {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+    <a class="button is-link" href="{% url 'clinic:appointment_book' %}">
+      <span class="icon"><i class="fa-solid fa-calendar-plus"></i></span>
+      <span>Book Appointment</span>
+    </a>
+  {% endif %}
+</div>
+
+<section class="box filter-card mb-4">
+  <form method="get" class="columns is-multiline is-vcentered">
+    <div class="column is-3">{{ form.date }}</div>
+    <div class="column is-3">{{ form.department }}</div>
+    <div class="column is-3">{{ form.status }}</div>
+    <div class="column is-2">{{ form.q }}</div>
+    <div class="column is-1">
+      <button type="submit" class="button is-link is-fullwidth">
+        <span class="icon"><i class="fa-solid fa-filter"></i></span>
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="box dashboard-card table-card">
+  {% if appointments %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Patient</th><th>Department</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for appt in appointments %}
+            <tr>
+              <td><a href="{% url 'clinic:patient_detail' appt.patient.pk %}">{{ appt.patient.full_name }}</a></td>
+              <td>{{ appt.department.name }}</td>
+              <td>{{ appt.appointment_date }}</td>
+              <td>{{ appt.appointment_time }}</td>
+              <td>{% include 'clinic/_status_badge.html' with status=appt.status display=appt.get_status_display %}</td>
+              <td><a class="button is-small is-light" href="{% url 'clinic:appointment_detail' appt.pk %}">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No appointments match these filters." %}
+  {% endif %}
+</section>
+{% endblock %}

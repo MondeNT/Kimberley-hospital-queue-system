@@ -1,0 +1,149 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Reports - Kimberley Hospital{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div>
+    <p class="page-eyebrow">Admin Reporting</p>
+    <h2 class="title is-3">Clinic performance reports</h2>
+    <p>Review appointment mix, queue pressure, patient volume, waiting time, and staff activity.</p>
+  </div>
+  <span class="hero-date-pill"><i class="fa-solid fa-user-clock"></i>No-show rate: {{ no_show_rate }}%</span>
+</section>
+
+<section class="box dashboard-card mb-5">
+  <div class="section-title">
+    <div>
+      <h3 class="title is-5">Export Data</h3>
+      <p>Download operational data for external analysis or portfolio review.</p>
+    </div>
+  </div>
+  <div class="buttons">
+    <a class="button is-link is-light" href="{% url 'clinic:export_appointments_csv' %}">
+      <span class="icon"><i class="fa-solid fa-file-csv"></i></span>
+      <span>Appointments CSV</span>
+    </a>
+    <a class="button is-link is-light" href="{% url 'clinic:export_queue_csv' %}">
+      <span class="icon"><i class="fa-solid fa-file-csv"></i></span>
+      <span>Queue Tickets CSV</span>
+    </a>
+    <a class="button is-link is-light" href="{% url 'clinic:export_patients_csv' %}">
+      <span class="icon"><i class="fa-solid fa-file-csv"></i></span>
+      <span>Patients CSV</span>
+    </a>
+  </div>
+</section>
+
+<div class="columns is-multiline">
+  <div class="column is-half">
+    <section class="box dashboard-card chart-card">
+      <h3 class="title is-6">Appointments by Department</h3>
+      <canvas id="chartByDepartment"></canvas>
+    </section>
+  </div>
+  <div class="column is-half">
+    <section class="box dashboard-card chart-card">
+      <h3 class="title is-6">Appointment Status Breakdown</h3>
+      <canvas id="chartStatusBreakdown"></canvas>
+    </section>
+  </div>
+  <div class="column is-half">
+    <section class="box dashboard-card chart-card">
+      <h3 class="title is-6">Daily Patient Volume</h3>
+      <canvas id="chartDailyVolume"></canvas>
+    </section>
+  </div>
+  <div class="column is-half">
+    <section class="box dashboard-card chart-card">
+      <h3 class="title is-6">Queue Status Breakdown</h3>
+      <canvas id="chartQueueStatus"></canvas>
+    </section>
+  </div>
+  <div class="column is-half">
+    <section class="box dashboard-card chart-card">
+      <h3 class="title is-6">Average Waiting Time by Department</h3>
+      <canvas id="chartAvgWait"></canvas>
+    </section>
+  </div>
+  <div class="column is-half">
+    <section class="box dashboard-card chart-card">
+      <h3 class="title is-6">Staff Activity</h3>
+      <canvas id="chartStaffActivity"></canvas>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const byDepartment = {{ appointments_by_department|safe }};
+  const statusBreakdown = {{ status_breakdown|safe }};
+  const dailyVolume = {{ daily_volume|safe }};
+  const queueStatus = {{ queue_status_breakdown|safe }};
+  const avgWait = {{ avg_wait_by_department|safe }};
+  const staffActivity = {{ staff_activity|safe }};
+
+  const palette = ['#0066cc', '#003366', '#66a3e0', '#475569', '#15803d', '#b7791f', '#c2410c'];
+  Chart.defaults.color = '#64748b';
+  Chart.defaults.font.family = 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+  new Chart(document.getElementById('chartByDepartment'), {
+    type: 'bar',
+    data: {
+      labels: byDepartment.map(r => r.department__name || 'Unassigned'),
+      datasets: [{ label: 'Appointments', data: byDepartment.map(r => r.total), backgroundColor: '#0066cc', borderRadius: 6 }],
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } },
+  });
+
+  new Chart(document.getElementById('chartStatusBreakdown'), {
+    type: 'doughnut',
+    data: {
+      labels: statusBreakdown.map(r => r.status),
+      datasets: [{ data: statusBreakdown.map(r => r.total), backgroundColor: palette }],
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
+  });
+
+  new Chart(document.getElementById('chartDailyVolume'), {
+    type: 'line',
+    data: {
+      labels: dailyVolume.map(r => r.appointment_date),
+      datasets: [{ label: 'Appointments', data: dailyVolume.map(r => r.total), borderColor: '#0066cc', backgroundColor: 'rgba(0, 102, 204, 0.12)', tension: 0.35, fill: true }],
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } },
+  });
+
+  new Chart(document.getElementById('chartQueueStatus'), {
+    type: 'doughnut',
+    data: {
+      labels: queueStatus.map(r => r.status),
+      datasets: [{ data: queueStatus.map(r => r.total), backgroundColor: palette }],
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
+  });
+
+  new Chart(document.getElementById('chartAvgWait'), {
+    type: 'bar',
+    data: {
+      labels: avgWait.map(r => r.department),
+      datasets: [{ label: 'Avg Wait (min)', data: avgWait.map(r => r.avg_minutes), backgroundColor: '#0066cc', borderRadius: 6 }],
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } },
+  });
+
+  new Chart(document.getElementById('chartStaffActivity'), {
+    type: 'bar',
+    data: {
+      labels: staffActivity.map(r => r.staff_member__username || 'Unknown'),
+      datasets: [{ label: 'Visit Notes', data: staffActivity.map(r => r.total), backgroundColor: '#475569', borderRadius: 6 }],
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } },
+  });
+</script>
+{% endblock %}

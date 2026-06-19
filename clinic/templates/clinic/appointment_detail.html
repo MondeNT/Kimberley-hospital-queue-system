@@ -1,0 +1,100 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Appointment - Kimberley Hospital{% endblock %}
+{% block page_title %}Appointment Detail{% endblock %}
+
+{% block content %}
+<section class="detail-panel mb-5">
+  <div class="detail-header">
+    <div class="detail-title">
+      <span class="detail-icon"><i class="fa-solid fa-calendar-check"></i></span>
+      <div>
+        <h2 class="title is-4"><a href="{% url 'clinic:patient_detail' appointment.patient.pk %}">{{ appointment.patient.full_name }}</a></h2>
+        <p>{{ appointment.department.name }} &middot; {{ appointment.appointment_date }} at {{ appointment.appointment_time }}</p>
+      </div>
+    </div>
+    {% include 'clinic/_status_badge.html' with status=appointment.status display=appointment.get_status_display %}
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="detail-label">Reason for Visit</span>
+      <span class="detail-value">{{ appointment.reason_for_visit|default:"Not captured" }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label">Booked By</span>
+      <span class="detail-value">{% if appointment.created_by %}{{ appointment.created_by.get_full_name|default:appointment.created_by.username }}{% else %}Not captured{% endif %}</span>
+    </div>
+    {% if queue_ticket %}
+      <div class="detail-item">
+        <span class="detail-label">Queue Ticket</span>
+        <span class="detail-value"><a href="{% url 'clinic:queue_detail' queue_ticket.pk %}">{{ queue_ticket.queue_number }}</a></span>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="buttons mt-5">
+    {% if request.user.staffprofile.is_admin or request.user.staffprofile.is_reception %}
+      {% if not queue_ticket and appointment.status != 'CANCELLED' and appointment.status != 'COMPLETED' %}
+        <form method="post" action="{% url 'clinic:check_in_patient' appointment.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="button is-link">
+            <span class="icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+            <span>Check In</span>
+          </button>
+        </form>
+      {% endif %}
+      <a class="button is-light" href="{% url 'clinic:appointment_edit' appointment.pk %}">
+        <span class="icon"><i class="fa-solid fa-pen-to-square"></i></span>
+        <span>Reschedule</span>
+      </a>
+      {% if appointment.status != 'CANCELLED' %}
+        <form method="post" action="{% url 'clinic:appointment_cancel' appointment.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="button is-danger is-light">
+            <span class="icon"><i class="fa-solid fa-ban"></i></span>
+            <span>Cancel</span>
+          </button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'clinic:send_reminder' appointment.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="button is-info is-light">
+          <span class="icon"><i class="fa-solid fa-bell"></i></span>
+          <span>Send Reminder</span>
+        </button>
+      </form>
+    {% endif %}
+    {% if queue_ticket %}
+      <a class="button is-link is-light" href="{% url 'clinic:queue_detail' queue_ticket.pk %}">
+        <span class="icon"><i class="fa-solid fa-ticket"></i></span>
+        <span>View Queue Ticket</span>
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="box dashboard-card table-card">
+  <div class="section-title">
+    <h3 class="title is-5">Reminder Log</h3>
+  </div>
+  {% if reminder_logs %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Type</th><th>Preview</th><th>Status</th><th>Sent At</th></tr></thead>
+        <tbody>
+          {% for log in reminder_logs %}
+            <tr>
+              <td>{{ log.get_reminder_type_display }}</td>
+              <td>{{ log.message_preview }}</td>
+              <td>{% include 'clinic/_status_badge.html' with status=log.status display=log.get_status_display %}</td>
+              <td>{{ log.sent_at|default:"Not sent" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No reminders sent yet." %}
+  {% endif %}
+</section>
+{% endblock %}

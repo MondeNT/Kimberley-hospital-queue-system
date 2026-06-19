@@ -1,0 +1,27 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{% if patient %}Edit Patient{% else %}Register Patient{% endif %} - Kimberley Hospital{% endblock %}
+{% block page_title %}{% if patient %}Edit Patient{% else %}Register Patient{% endif %}{% endblock %}
+
+{% block content %}
+<section class="box dashboard-card form-card">
+  <div class="section-title">
+    <div>
+      <h2 class="title is-5">{% if patient %}Update patient details{% else %}Register a new patient{% endif %}</h2>
+      <p>Capture only fictional patient information for this portfolio prototype.</p>
+    </div>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% include 'clinic/_form_fields.html' with form=form %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="button is-link">
+        <span class="icon"><i class="fa-solid fa-floppy-disk"></i></span>
+        <span>Save Patient</span>
+      </button>
+      <a class="button is-light" href="{% url 'clinic:patient_list' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

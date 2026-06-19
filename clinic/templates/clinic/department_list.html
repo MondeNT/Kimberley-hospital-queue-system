@@ -1,0 +1,42 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Departments - Kimberley Hospital{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="section-title">
+  <div>
+    <h2 class="title is-4">Department setup</h2>
+    <p>Configure appointment capacity, average consultation time, and queue prefixes.</p>
+  </div>
+  <a class="button is-link" href="{% url 'clinic:department_create' %}">
+    <span class="icon"><i class="fa-solid fa-plus"></i></span>
+    <span>New Department</span>
+  </a>
+</div>
+
+<section class="box dashboard-card table-card">
+  {% if departments %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead>
+          <tr><th>Name</th><th>Prefix</th><th>Daily Limit</th><th>Avg Consult</th><th>Active</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for dept in departments %}
+            <tr>
+              <td><strong>{{ dept.name }}</strong></td>
+              <td><span class="tag status-tag is-active-state">{{ dept.prefix }}</span></td>
+              <td>{{ dept.daily_appointment_limit }}</td>
+              <td>{{ dept.average_consultation_minutes }} min</td>
+              <td>{% if dept.is_active %}<span class="tag status-tag is-completed">Active</span>{% else %}<span class="tag status-tag is-neutral-state">Inactive</span>{% endif %}</td>
+              <td><a class="button is-small is-light" href="{% url 'clinic:department_edit' dept.pk %}">Edit</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No departments yet. Create one or run the seed_demo_data command." %}
+  {% endif %}
+</section>
+{% endblock %}

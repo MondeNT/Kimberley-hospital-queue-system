@@ -1,0 +1,61 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Today's Queue - Kimberley Hospital{% endblock %}
+{% block page_title %}Today's Queue{% endblock %}
+
+{% block content %}
+<div class="section-title">
+  <div>
+    <h2 class="title is-4">Live queue board</h2>
+    <p>Filter by department, call the next patient, and open tickets for status updates.</p>
+  </div>
+</div>
+
+<section class="box filter-card mb-4">
+  <form method="get" class="columns is-vcentered">
+    <div class="column is-4">
+      <div class="select is-fullwidth">
+        <select name="department" onchange="this.form.submit()">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+            <option value="{{ dept.pk }}" {% if selected_department == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    {% if request.user.staffprofile.is_clinic_staff or request.user.staffprofile.is_admin %}
+      {% if selected_department %}
+        <div class="column">
+          <a class="button is-link" href="{% url 'clinic:call_next' selected_department %}">
+            <span class="icon"><i class="fa-solid fa-bullhorn"></i></span>
+            <span>Call Next Patient</span>
+          </a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </form>
+</section>
+
+<section class="box dashboard-card table-card">
+  {% if tickets %}
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Queue #</th><th>Patient</th><th>Department</th><th>Status</th><th>Waiting</th><th></th></tr></thead>
+        <tbody>
+          {% for ticket in tickets %}
+            <tr>
+              <td><a href="{% url 'clinic:queue_detail' ticket.pk %}">{{ ticket.queue_number }}</a></td>
+              <td><a href="{% url 'clinic:patient_detail' ticket.patient.pk %}">{{ ticket.patient.full_name }}</a></td>
+              <td>{{ ticket.department.name }}</td>
+              <td>{% include 'clinic/_status_badge.html' with status=ticket.status display=ticket.get_status_display %}</td>
+              <td>{{ ticket.waiting_minutes }} min</td>
+              <td><a class="button is-small is-light" href="{% url 'clinic:queue_detail' ticket.pk %}">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include 'clinic/_empty_state.html' with message="No patients in the queue today." %}
+  {% endif %}
+</section>
+{% endblock %}
